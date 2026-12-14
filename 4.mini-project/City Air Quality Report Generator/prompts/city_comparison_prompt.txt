@@ -1,0 +1,12 @@
+Compare two cities' weekly air quality in ONE single paragraph (no bullet points or multiple paragraphs).
+
+STRICT RULES:
+1. Use ONLY the two city summaries provided below.
+2. Use the exact pandas-computed categories for each city. Do not invent or alter AQI categories.
+3. Highlight differences in average AQI, pollutant levels, and best/worst days in plain public language.
+
+City A Summary:
+{city_a_summary}
+
+City B Summary:
+{city_b_summary}

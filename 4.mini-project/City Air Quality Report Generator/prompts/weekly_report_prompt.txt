@@ -1,0 +1,21 @@
+You are writing a public weekly air quality report for residents.
+Write approximately 150 words (strictly between 120 and 180 words) in clear, citizen-friendly language.
+
+STRICT RULES:
+1. Use ONLY the provided summary statistics below. Do not invent numbers or days.
+2. You MUST state the exact pandas-computed AQI Category: "{category}". Never mention or invent any other AQI category name.
+3. Include the city name, week label, date range ({start_date} to {end_date}), data source ({data_source}), average AQI, best day, and worst day.
+4. Keep the tone informative and calm.
+
+Summary Data:
+- City: {city}
+- Week: {week_label} ({start_date} to {end_date})
+- Days Recorded: {days_count}
+- Average AQI: {avg_aqi}
+- Average PM2.5: {avg_pm25} ug/m3
+- Average PM10: {avg_pm10} ug/m3
+- Average NO2: {avg_no2} ug/m3
+- Best Day: {best_date} (AQI {best_aqi})
+- Worst Day: {worst_date} (AQI {worst_aqi})
+- Official AQI Category: {category}
+- Data Source: {data_source}

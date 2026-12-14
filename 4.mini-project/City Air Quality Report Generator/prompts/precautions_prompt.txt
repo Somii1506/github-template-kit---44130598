@@ -1,0 +1,6 @@
+Provide exactly 3 general, health-safe public precautions linked to the AQI category "{category}" (average weekly AQI: {avg_aqi}).
+
+STRICT RULES:
+1. Give general public safety guidance only—never prescribe medical treatments, drugs, or clinical diagnoses.
+2. Reference only the official AQI category "{category}". Do not mention any other AQI category label.
+3. Format each item concisely on its own line starting with "1. ", "2. ", and "3. ".
