@@ -132,22 +132,23 @@ def compute_weekly_summary(week_df: pd.DataFrame, city: str, week_key: str) -> D
 
 
 def contains_forbidden_category(text: str, expected_category: str) -> Optional[str]:
-    """Return an explicitly labeled AQI category that differs from the expected category."""
+    """Return a conflicting weekly or official AQI category label, if present."""
     category_pattern = "|".join(
         re.escape(category) for category in sorted(ALL_CATEGORIES, key=len, reverse=True)
     )
     category_label_pattern = (
-        r"\b(?:official\s+)?(?:AQI\s+)?category\s*"
+        r"\b(?:official|weekly(?:\s+average)?|overall)\s+"
+        r"(?:AQI\s+)?category\s*"
         r"(?:(?:is|was|remains)\s+|[:=]\s*)?"
         rf"['\"“]?({category_pattern})\b"
     )
-    aqi_value_pattern = (
-        r"\b(?:AQI|air\s+quality\s+index)\s*"
-        r"(?:(?:is|was)\s+(?:rated\s+)?|rated\s+|[:=]\s*)?"
+    category_for_week_pattern = (
+        r"\b(?:AQI\s+)?category\s+for\s+(?:the\s+)?(?:week|weekly\s+average)\s*"
+        r"(?:(?:is|was)\s+|[:=]\s*)?"
         rf"['\"“]?({category_pattern})\b"
     )
 
-    for pattern in (category_label_pattern, aqi_value_pattern):
+    for pattern in (category_label_pattern, category_for_week_pattern):
         for match in re.finditer(pattern, text, re.IGNORECASE):
             category = next(
                 category
@@ -341,7 +342,8 @@ def main() -> None:
     if st.button("Generate AI Public Report", type="primary"):
         report_tpl = load_prompt_template(
             "weekly_report_prompt.txt",
-            "Write a ~150-word public report for {city} in {week_label} with category {category}.",
+            "Write a ~150-word weekly public report for {city} in {week_label}. "
+            "State the weekly-average AQI category as {category}; describe daily readings by AQI value only.",
         )
         precautions_tpl = load_prompt_template(
             "precautions_prompt.txt",
