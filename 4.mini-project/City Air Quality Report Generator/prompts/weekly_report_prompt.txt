@@ -3,7 +3,8 @@ Write approximately 150 words (strictly between 120 and 180 words) in clear, cit
 
 STRICT RULES:
 1. Use ONLY the provided summary statistics below. Do not invent numbers or days.
-2. You MUST state the exact pandas-computed AQI Category: "{category}". Never mention or invent any other AQI category name.
+2. Clearly state the weekly-average AQI category as "{category}". Do not assign a different category to the weekly average.
+   Describe best and worst daily readings using their numeric AQI values only; do not label them with other AQI categories.
 3. Include the city name, week label, date range ({start_date} to {end_date}), data source ({data_source}), average AQI, best day, and worst day.
 4. Keep the tone informative and calm.
 
