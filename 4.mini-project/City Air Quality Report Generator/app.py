@@ -132,13 +132,30 @@ def compute_weekly_summary(week_df: pd.DataFrame, city: str, week_key: str) -> D
 
 
 def contains_forbidden_category(text: str, expected_category: str) -> Optional[str]:
-    """Return any AQI category mentioned in AI text that differs from expected_category."""
-    for cat in ALL_CATEGORIES:
-        if cat.lower() == expected_category.lower():
-            continue
-        pattern = r"\b" + re.escape(cat.lower()) + r"\b"
-        if re.search(pattern, text.lower()):
-            return cat
+    """Return an explicitly labeled AQI category that differs from the expected category."""
+    category_pattern = "|".join(
+        re.escape(category) for category in sorted(ALL_CATEGORIES, key=len, reverse=True)
+    )
+    category_label_pattern = (
+        r"\b(?:official\s+)?(?:AQI\s+)?category\s*"
+        r"(?:(?:is|was|remains)\s+|[:=]\s*)?"
+        rf"['\"“]?({category_pattern})\b"
+    )
+    aqi_value_pattern = (
+        r"\b(?:AQI|air\s+quality\s+index)\s*"
+        r"(?:(?:is|was)\s+(?:rated\s+)?|rated\s+|[:=]\s*)?"
+        rf"['\"“]?({category_pattern})\b"
+    )
+
+    for pattern in (category_label_pattern, aqi_value_pattern):
+        for match in re.finditer(pattern, text, re.IGNORECASE):
+            category = next(
+                category
+                for category in ALL_CATEGORIES
+                if category.casefold() == match.group(1).casefold()
+            )
+            if category.casefold() != expected_category.casefold():
+                return category
     return None
 
 
