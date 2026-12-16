@@ -142,6 +142,16 @@ def contains_forbidden_category(text: str, expected_category: str) -> Optional[s
     return None
 
 
+def report_category_error(text: str, expected_category: str) -> Optional[str]:
+    """Return a reason when a generated report omits or conflicts with its expected category."""
+    conflicting_category = contains_forbidden_category(text, expected_category)
+    if conflicting_category:
+        return f"conflicting label: {conflicting_category}"
+    if expected_category.lower() not in text.lower():
+        return "expected category is missing"
+    return None
+
+
 def call_groq(prompt: str, api_key: str, model: str) -> Tuple[Optional[str], Optional[str]]:
     """Invoke Groq Chat Completions API safely."""
     try:
@@ -358,6 +368,20 @@ def main() -> None:
 
         with st.spinner("Generating report via Groq API..."):
             report_text, rep_err = call_groq(report_prompt, api_key=api_key, model=DEFAULT_MODEL)
+            if not rep_err:
+                report_issue = report_category_error(report_text or "", summary["category"])
+                if report_issue:
+                    retry_prompt = (
+                        f"{report_prompt}\n\n"
+                        f"Regenerate the report. The previous draft had this category issue: "
+                        f"{report_issue}. State the exact official AQI category "
+                        f"'{summary['category']}' and do not mention any other AQI category."
+                    )
+                    report_text, rep_err = call_groq(
+                        retry_prompt,
+                        api_key=api_key,
+                        model=DEFAULT_MODEL,
+                    )
             precautions_text, pre_err = call_groq(precautions_prompt, api_key=api_key, model=DEFAULT_MODEL)
 
         if rep_err:
@@ -370,11 +394,11 @@ def main() -> None:
             st.error(comp_err)
             return
 
-        bad_cat = contains_forbidden_category(report_text or "", summary["category"])
-        if bad_cat or (summary["category"].lower() not in (report_text or "").lower()):
+        report_issue = report_category_error(report_text or "", summary["category"])
+        if report_issue:
             st.error(
                 f"AI output rejected: expected AQI category '{summary['category']}', "
-                f"but found mismatch/omission (conflicting label: {bad_cat or 'none'}). Please regenerate."
+                f"but found mismatch/omission ({report_issue}) after an automatic retry."
             )
             return
 
