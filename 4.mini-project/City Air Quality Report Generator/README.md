@@ -8,7 +8,7 @@ Turns daily air quality readings (`date`, `city`, `pm25`, `pm10`, `no2`, `aqi`) 
 - Pandas validates the CSV, filters by city and week, computes averages, best/worst days, and maps AQI categories.
 - Prompts live in `prompts/weekly_report_prompt.txt`, `prompts/precautions_prompt.txt`, and `prompts/city_comparison_prompt.txt`.
 - Only summary statistics for the selected city/week are passed to Groq—never the full CSV.
-- Reports with a missing or conflicting AQI category are automatically regenerated once, then rejected if still invalid.
+- Reports with a missing or explicitly conflicting AQI category label are automatically regenerated once, then rejected if still invalid.
 
 ## Model Name Used
 - Default: `openai/gpt-oss-20b` via Groq API (`GROQ_API_KEY` loaded from `st.secrets` or environment).
